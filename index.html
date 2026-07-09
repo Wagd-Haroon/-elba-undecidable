@@ -1,0 +1,1716 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E_LBA is undecidable · Problem 10</title>
+<style>
+/* ===================================================================
+   Computability & Complexity — Interactive Lecture Tools
+   Animation-first visual design for all 7 modules (lectures 7-21)
+   Dr. Arash Kermani · CUD · BCS 402
+   =================================================================== */
+
+:root {
+  --bg: #fbfaf7;
+  --paper: #ffffff;
+  --ink: #1a1a1a;
+  --muted: #4a4a4a;
+  --dim: #888;
+  --rule: #e6e3dc;
+  --rule-strong: #cfcabd;
+
+  --accent: #2a6f5f;
+  --accent-soft: #d6ebe4;
+  --accent-strong: #1c4a3f;
+
+  --warn: #b95825;
+  --warn-soft: #f4dfcf;
+
+  --info: #2f60a8;
+  --info-soft: #d6e3f4;
+
+  --gold: #b58b00;
+  --gold-soft: #f3e9c4;
+
+  --grid: #efece4;
+  --code-bg: #f3f1ea;
+
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap { max-width: 940px; margin: 0 auto; padding: 0 24px; }
+
+header.hero {
+  padding: 40px 24px 24px;
+  text-align: center;
+  border-bottom: 1px solid var(--rule);
+  background: linear-gradient(180deg, #fffefb 0%, var(--bg) 100%);
+}
+header.hero .eyebrow {
+  font-family: var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+header.hero h1 {
+  font-family: var(--serif);
+  font-size: 36px;
+  font-weight: 700;
+  margin: 0 0 6px;
+  letter-spacing: -0.01em;
+}
+header.hero .sub {
+  font-size: 17px;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+header.hero .tag {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+nav.tabs {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 4px; padding: 16px 16px 0;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+}
+nav.tabs button, nav.tabs a {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+  padding: 8px 12px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  text-decoration: none;
+  transition: color .15s, border-color .15s;
+}
+nav.tabs button:hover, nav.tabs a:hover { color: var(--accent); }
+nav.tabs button.active, nav.tabs a.active {
+  color: var(--accent-strong);
+  border-bottom-color: var(--accent);
+}
+
+section { padding: 30px 0 26px; }
+section + section { border-top: 1px solid var(--rule); }
+
+h2 { font-size: 22px; font-weight: 700; margin: 0 0 14px; letter-spacing: -0.005em; }
+h3 { font-size: 17px; font-weight: 700; margin: 18px 0 8px; }
+h4 {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 14px 0 6px;
+}
+
+p { margin: 0 0 12px; }
+a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-soft); }
+a:hover { border-bottom-color: var(--accent); }
+ul, ol { padding-left: 20px; }
+li { margin: 4px 0; }
+
+code, kbd, samp { font-family: var(--mono); font-size: 0.92em; background: var(--code-bg); padding: 1px 5px; border-radius: 3px; }
+pre {
+  font-family: var(--mono); font-size: 13.5px; line-height: 1.5;
+  background: var(--code-bg); padding: 12px 14px; border-radius: 6px;
+  overflow-x: auto; border: 1px solid var(--rule);
+}
+pre code { background: transparent; padding: 0; }
+
+.math { font-family: "STIX Two Math", "Latin Modern Math", "Cambria Math", var(--serif); font-style: italic; }
+.math-block {
+  display: block; text-align: center; margin: 12px auto;
+  font-family: "STIX Two Math", "Latin Modern Math", "Cambria Math", var(--serif);
+  font-size: 18px;
+}
+
+.callout {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  padding: 10px 16px;
+  margin: 14px 0;
+}
+.callout h5 {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+.callout.warn { border-left-color: var(--warn); }
+.callout.info { border-left-color: var(--info); }
+.callout.gold { border-left-color: var(--gold); background: #fffdf3; }
+
+.key-idea {
+  background: var(--accent-soft);
+  border-radius: 6px;
+  padding: 10px 16px;
+  margin: 14px 0;
+  font-size: 15.5px;
+}
+.key-idea strong { color: var(--accent-strong); }
+
+.cols-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+@media (max-width: 720px) { .cols-2 { grid-template-columns: 1fr; } }
+
+.widget {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 18px;
+  margin: 18px 0;
+  box-shadow: 0 1px 0 rgba(0,0,0,.02);
+}
+.widget-title {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.widget-title .pill {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 10px 0;
+}
+.controls label {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.controls input[type="range"] { width: 130px; }
+.controls input[type="text"], .controls input[type="number"], .controls select, .controls textarea {
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: white;
+  color: var(--ink);
+}
+
+button.btn, .controls button {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--accent);
+  color: white;
+  border: 0;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background .15s, transform .08s;
+}
+button.btn:hover, .controls button:hover { background: var(--accent-strong); }
+button.btn:active { transform: scale(0.97); }
+button.btn.ghost, .controls button.ghost {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--rule-strong);
+}
+button.btn.ghost:hover, .controls button.ghost:hover { background: var(--accent-soft); }
+button.btn:disabled { background: var(--rule-strong); cursor: not-allowed; }
+
+button.play-btn {
+  background: var(--gold);
+  color: white;
+  padding: 8px 18px;
+  font-weight: 600;
+}
+button.play-btn:hover { background: #8a6800; }
+
+.status {
+  display: flex;
+  gap: 16px;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.status .stat { display: flex; gap: 6px; align-items: baseline; }
+.status .stat b { font-family: var(--mono); font-size: 13px; color: var(--ink); }
+
+table.data {
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-family: var(--sans);
+  font-size: 13px;
+  width: 100%;
+}
+table.data th, table.data td {
+  border: 1px solid var(--rule);
+  padding: 6px 9px;
+  text-align: left;
+  vertical-align: top;
+  transition: background .3s, color .3s;
+}
+table.data th { background: var(--code-bg); font-weight: 600; }
+
+svg { display: block; max-width: 100%; height: auto; }
+
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.module-card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 16px 18px;
+  text-decoration: none;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform .15s, box-shadow .15s, border-color .15s;
+}
+.module-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0,0,0,.06);
+  border-color: var(--accent);
+}
+.module-card .num {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.module-card .ttl { font-size: 18px; font-weight: 700; line-height: 1.25; }
+.module-card .desc { font-size: 14px; color: var(--muted); }
+.module-card .meta {
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--dim);
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px solid var(--rule);
+}
+
+.exercise {
+  background: #fffdf3;
+  border: 1px solid var(--gold-soft);
+  border-left: 3px solid var(--gold);
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin: 14px 0;
+}
+.exercise .ex-num {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+}
+.exercise details { margin-top: 8px; }
+.exercise summary {
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 500;
+  user-select: none;
+}
+.exercise .hint, .exercise .solution {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--muted);
+  padding-left: 8px;
+  border-left: 2px solid var(--rule);
+}
+
+footer.foot {
+  border-top: 1px solid var(--rule);
+  padding: 24px;
+  text-align: center;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--dim);
+  margin-top: 32px;
+}
+
+.tape {
+  display: flex;
+  gap: 0;
+  font-family: var(--mono);
+  font-size: 15px;
+  margin: 10px 0;
+  overflow-x: auto;
+  padding: 4px 0;
+}
+.tape .cell {
+  width: 32px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--rule-strong);
+  border-right: 0;
+  background: var(--paper);
+  transition: background .25s ease, color .25s ease, border-color .25s ease, transform .25s ease;
+}
+.tape .cell:last-child { border-right: 1px solid var(--rule-strong); }
+.tape .cell.head {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  font-weight: 700;
+  transform: translateY(-2px);
+}
+.tape .cell.blank { color: var(--dim); }
+.tape .cell.write { animation: pulseWrite 0.5s ease; }
+
+@keyframes pulseWrite {
+  0%   { background: var(--gold-soft); }
+  100% { background: var(--accent-soft); }
+}
+
+.state-display {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 14px;
+  background: var(--info-soft);
+  color: var(--info);
+  padding: 3px 9px;
+  border-radius: 4px;
+  border: 1px solid var(--info);
+  font-weight: 600;
+  transition: background .3s, color .3s;
+}
+
+.toggle-group {
+  display: inline-flex;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.toggle-group button {
+  background: var(--paper);
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 13px;
+  padding: 6px 12px;
+  border: 0;
+  cursor: pointer;
+  border-right: 1px solid var(--rule);
+}
+.toggle-group button:last-child { border-right: 0; }
+.toggle-group button.active {
+  background: var(--accent);
+  color: white;
+}
+
+.explain-panel {
+  background: var(--accent-soft);
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin-top: 10px;
+  font-size: 14.5px;
+  /* Reserve enough vertical space for the longest narrations so the page below
+     does not jump as the explainer content changes between animation steps. */
+  min-height: 260px;
+  /* If a narration is ever longer than that, scroll inside the panel rather
+     than push everything else down the page. */
+  max-height: 720px;
+  overflow-y: auto;
+  transition: background .3s;
+}
+@media (max-width: 720px) {
+  .explain-panel { min-height: 320px; max-height: 460px; }
+}
+.explain-panel .step-num {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+/* ===== ANIMATION UTILITIES ===== */
+
+/* Smooth SVG transitions for everything */
+.svg-anim circle, .svg-anim line, .svg-anim rect, .svg-anim text, .svg-anim path, .svg-anim polygon, .svg-anim ellipse {
+  transition: cx .35s ease, cy .35s ease, x .35s ease, y .35s ease,
+              x1 .35s ease, y1 .35s ease, x2 .35s ease, y2 .35s ease,
+              r .25s ease, fill .35s ease, stroke .35s ease, stroke-width .25s ease,
+              opacity .35s ease, transform .35s ease;
+}
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.fade-in { animation: fadeIn 0.4s ease forwards; }
+
+@keyframes slideInLeft { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
+.slide-in-left { animation: slideInLeft 0.35s ease forwards; }
+
+@keyframes slideInRight { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+.slide-in-right { animation: slideInRight 0.35s ease forwards; }
+
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.pulse { animation: pulse 1.2s ease infinite; }
+
+@keyframes flash {
+  0%   { background: var(--gold-soft); }
+  50%  { background: var(--gold); color: white; }
+  100% { background: var(--accent-soft); }
+}
+.flash { animation: flash 0.6s ease; }
+
+@keyframes dashFlow { to { stroke-dashoffset: -40; } }
+.dash-flow {
+  stroke-dasharray: 6 4;
+  animation: dashFlow 1.2s linear infinite;
+}
+
+@keyframes glow {
+  0%,100% { filter: drop-shadow(0 0 0 transparent); }
+  50%     { filter: drop-shadow(0 0 8px var(--accent)); }
+}
+.glow { animation: glow 1.6s ease infinite; }
+
+@keyframes accept-flash {
+  0%,100% { background: var(--accent-soft); }
+  50%     { background: var(--accent); color: white; }
+}
+.accept-flash { animation: accept-flash 0.6s ease 3; }
+
+@keyframes reject-flash {
+  0%,100% { background: var(--warn-soft); }
+  50%     { background: var(--warn); color: white; }
+}
+.reject-flash { animation: reject-flash 0.6s ease 3; }
+
+@keyframes bounce-dot {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40%           { transform: scale(1);   opacity: 1; }
+}
+.running-dots span {
+  display: inline-block;
+  width: 6px; height: 6px;
+  margin: 0 1px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: bounce-dot 1.2s infinite ease;
+}
+.running-dots span:nth-child(2) { animation-delay: .15s; }
+.running-dots span:nth-child(3) { animation-delay: .3s; }
+
+.speed-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Animated highlight wave */
+@keyframes wave {
+  0%   { background-position: -200px 0; }
+  100% { background-position: 200px 0; }
+}
+.wave-bg {
+  background: linear-gradient(90deg, var(--accent-soft) 0%, var(--gold-soft) 50%, var(--accent-soft) 100%);
+  background-size: 400px 100%;
+  animation: wave 2.5s linear infinite;
+}
+
+@media (max-width: 600px) {
+  header.hero h1 { font-size: 26px; }
+  header.hero .sub { font-size: 15px; }
+  h2 { font-size: 19px; }
+  .wrap { padding: 0 14px; }
+}
+/* Extra styles for tool pages (additive to ../styles.css) */
+
+.tool-header {
+  background: linear-gradient(180deg, #fffefb 0%, #f5f1e6 100%);
+  padding: 32px 24px 24px;
+  border-bottom: 1px solid var(--rule);
+}
+.tool-header .crumb {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.tool-header .crumb a { color: var(--muted); border-bottom: 0; }
+.tool-header .crumb a:hover { color: var(--accent); }
+.tool-header h1 {
+  font-size: 30px;
+  margin: 4px 0 8px;
+  font-weight: 700;
+}
+.tool-header .sub {
+  color: var(--muted);
+  font-size: 16px;
+  margin: 0 0 10px;
+}
+.tool-header .tags {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-top: 12px;
+}
+.tool-header .tag-pill {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.tool-header .tag-pill.warn { background: var(--warn-soft); color: var(--warn); }
+.tool-header .tag-pill.gold { background: var(--gold-soft); color: var(--gold); }
+.tool-header .tag-pill.info { background: var(--info-soft); color: var(--info); }
+
+.section-label {
+  font-family: var(--sans);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+  margin: 0 0 18px;
+  border-bottom: 2px solid var(--accent-soft);
+  padding-bottom: 8px;
+}
+.section-label sub { font-size: 0.7em; }
+@media (max-width: 600px) { .section-label { font-size: 16px; } }
+body.paginated .section-label { font-size: 22px; }
+@media (max-width: 600px) { body.paginated .section-label { font-size: 18px; } }
+
+/* Theorem box */
+.theorem-box {
+  background: #fffdf3;
+  border: 1px solid var(--gold-soft);
+  border-left: 4px solid var(--gold);
+  padding: 14px 18px;
+  border-radius: 6px;
+  margin: 14px 0;
+}
+.theorem-box .theorem-label {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+/* Q&A section */
+.qa-list { padding-left: 0; list-style: none; }
+.qa-list li {
+  margin: 10px 0;
+  padding: 12px 16px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--info);
+  border-radius: 6px;
+}
+.qa-list .q {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--info);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.qa-list .a {
+  font-size: 15px;
+  color: var(--ink);
+}
+/* ===================================================================
+   Slide presentation layer · paginates each module
+   Each <section> inside .wrap becomes a slide.
+   =================================================================== */
+
+/* When pagination is active, hide all sections except .slide-active */
+body.paginated .wrap > section { display: none; }
+body.paginated .wrap > section.slide-active {
+  display: block;
+  animation: slideFadeIn 0.35s ease;
+}
+
+@keyframes slideFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Bottom nav bar */
+#slide-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255, 254, 251, 0.97);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--rule);
+  box-shadow: 0 -2px 14px rgba(0,0,0,.04);
+  padding: 14px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  z-index: 1000;
+  font-family: var(--sans);
+}
+
+#slide-nav button {
+  background: var(--accent);
+  color: white;
+  border: 0;
+  padding: 10px 22px;
+  border-radius: 6px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s, transform .08s;
+  min-width: 110px;
+}
+#slide-nav button:hover:not(:disabled) {
+  background: var(--accent-strong);
+}
+#slide-nav button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+#slide-nav button:disabled {
+  background: var(--rule);
+  color: var(--dim);
+  cursor: not-allowed;
+}
+
+#slide-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex: 1;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+#slide-dots .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--rule-strong);
+  cursor: pointer;
+  transition: background .2s, transform .15s;
+}
+#slide-dots .dot:hover {
+  background: var(--accent-soft);
+  transform: scale(1.25);
+}
+#slide-dots .dot.active {
+  background: var(--accent);
+  transform: scale(1.3);
+}
+
+#slide-counter {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 6px;
+  white-space: nowrap;
+}
+
+/* Top progress bar */
+#slide-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--rule);
+  z-index: 1001;
+}
+#slide-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+  width: 0;
+  transition: width .35s ease;
+}
+
+/* Slide title overlay (top-left under progress bar) */
+#slide-title-overlay {
+  position: fixed;
+  top: 14px;
+  right: 24px;
+  background: var(--accent);
+  color: white;
+  padding: 6px 14px;
+  border-radius: 99px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  z-index: 1001;
+  box-shadow: 0 2px 8px rgba(42, 111, 95, 0.25);
+}
+
+/* Hide top hero when paginated (so the slide title shows fully) */
+body.paginated header.hero {
+  padding: 22px 24px 16px;
+}
+body.paginated header.hero h1 {
+  font-size: 26px;
+}
+body.paginated header.hero .sub {
+  font-size: 14px;
+}
+
+/* Slide-specific spacing so content doesn't overlap the bottom nav */
+body.paginated {
+  padding-bottom: 90px;
+}
+
+/* Per-slide badge (the small label like "Slide 3 · Theory") */
+.slide-badge {
+  display: inline-block;
+  background: var(--gold-soft);
+  color: var(--gold);
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+/* Keyboard hint */
+#slide-hint {
+  position: fixed;
+  bottom: 78px;
+  right: 24px;
+  background: rgba(26, 26, 26, 0.78);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-family: var(--sans);
+  font-size: 11px;
+  z-index: 1000;
+  opacity: 0;
+  transition: opacity .5s;
+  pointer-events: none;
+}
+#slide-hint.show { opacity: 1; }
+
+/* Make widgets feel more presentation-like (slight enlargement of svg, more breathing room) */
+body.paginated .widget {
+  margin: 22px auto;
+  max-width: 900px;
+  box-shadow: 0 4px 24px rgba(0,0,0,.04);
+}
+
+/* On smaller screens, stack the nav buttons */
+@media (max-width: 600px) {
+  #slide-nav { flex-direction: column; gap: 8px; padding: 10px 16px; }
+  #slide-nav button { width: 100%; }
+  #slide-dots { order: -1; }
+}
+
+/* ---- interactive inspector (built on the same tokens) ---- */
+.insp-tape{display:flex;flex-wrap:wrap;gap:0;font-family:var(--mono);font-size:14px;margin:12px 0;overflow-x:auto}
+.insp-seg{padding:10px 12px;border:1px solid var(--rule-strong);border-right:0;background:var(--paper);display:flex;flex-direction:column;align-items:center;gap:3px;min-width:46px;position:relative;transition:background .2s,border-color .2s,color .2s}
+.insp-seg:last-child{border-right:1px solid var(--rule-strong)}
+.insp-seg .lab{font-family:var(--sans);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
+.insp-seg.hi{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-strong);font-weight:700}
+.insp-seg.bad{background:var(--warn-soft);border-color:var(--warn);color:var(--warn);font-weight:700}
+.insp-seg .flag{position:absolute;top:-9px;right:-6px;background:var(--warn);color:#fff;font-family:var(--sans);font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px}
+.insp-checks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+@media(max-width:600px){.insp-checks{grid-template-columns:1fr 1fr}}
+.insp-check{text-align:left;cursor:pointer;border:1px solid var(--rule-strong);background:var(--paper);border-radius:5px;padding:9px 10px;font-family:var(--sans);position:relative;transition:.15s}
+.insp-check:hover{border-color:var(--accent)}
+.insp-check.sel{border-color:var(--accent);background:var(--accent-soft)}
+.insp-check .ct{font-size:13px;font-weight:600;color:var(--ink);display:flex;gap:5px;align-items:center}
+.insp-check .ct .n{font-family:var(--mono);font-size:11px;color:var(--accent)}
+.insp-check .sub{font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-top:2px}
+.insp-check .res{position:absolute;top:8px;right:9px;font-weight:700;font-size:14px}
+.insp-check.pass .res{color:var(--accent)}
+.insp-check.fail .res{color:var(--warn)}
+.insp-verdict{margin-top:10px;font-family:var(--sans);font-size:14px;font-weight:600;padding:10px 13px;border-radius:5px}
+.insp-verdict.ok{background:var(--accent-soft);color:var(--accent-strong)}
+.insp-verdict.no{background:var(--warn-soft);color:var(--warn)}
+.explain-panel.compact{min-height:auto}
+.recap{font-family:var(--sans);font-size:13.5px;color:var(--muted);text-align:center;max-width:60ch;margin:14px auto 0}
+.recap b{color:var(--accent-strong)}
+.bigstmt{font-family:var(--serif);font-size:21px;text-align:center;color:var(--accent-strong);font-weight:700}
+.bigstmt .qed{color:var(--gold)}
+
+/* ---- step-by-step worked solution (paper reveal) ---- */
+.pp-trigger{display:inline-block;margin-top:14px;cursor:pointer;font-family:var(--sans);font-size:13px;color:var(--accent);font-weight:500;background:none;border:none;padding:0;}
+.pp-trigger:hover{text-decoration:underline;}
+.pp-sheet{position:relative;margin-top:12px;background:var(--paper);border:1px solid var(--rule-strong);border-radius:6px;padding:18px 20px 16px 42px;box-shadow:0 6px 22px rgba(60,50,30,.08);background-image:repeating-linear-gradient(var(--paper) 0 29px, var(--rule) 29px 30px);}
+.pp-sheet::before{content:"";position:absolute;top:0;bottom:0;left:28px;width:1.5px;background:rgba(185,88,37,.4);}
+.pp-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+.pp-eyebrow{font-family:var(--sans);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);}
+.pp-count{font-family:var(--mono);font-size:12px;color:var(--dim);white-space:nowrap;}
+.pp-row{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;padding:6px 0;opacity:0;max-height:0;overflow:hidden;transform:translateY(6px);transition:opacity .4s ease,transform .4s ease,max-height .4s ease;}
+.pp-row.written{opacity:1;max-height:480px;transform:none;}
+.pp-num{font-family:var(--sans);font-weight:700;font-size:13px;color:#fff;background:var(--accent);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:2px;}
+.pp-body{font-family:var(--serif);font-size:16px;line-height:1.5;color:var(--ink);}
+.pp-body strong{font-family:var(--sans);font-size:14px;}
+.pp-qed .pp-body{font-weight:500;}
+.pp-ctrl{display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--rule);}
+.pp-ctrl button{font-family:var(--sans);font-size:13px;font-weight:600;border-radius:6px;padding:8px 14px;cursor:pointer;border:1px solid transparent;}
+.pp-next{background:var(--accent);color:#fff;margin-left:auto;}
+.pp-next:hover{background:var(--accent-strong);}
+.pp-next:disabled{background:var(--rule-strong);cursor:default;}
+.pp-back{background:none;color:var(--muted);border-color:var(--rule-strong);}
+.pp-back:hover{color:var(--ink);}
+.pp-back:disabled{opacity:.45;cursor:default;}
+.pp-dots{display:flex;gap:6px;}
+.pp-dots i{width:7px;height:7px;border-radius:50%;background:var(--rule-strong);display:block;transition:background .25s;}
+.pp-dots i.on{background:var(--accent);}
+.pp-resetwrap{text-align:right;margin-top:6px;}
+.pp-reset{background:none;border:none;color:var(--dim);font-family:var(--sans);font-size:12px;text-decoration:underline;cursor:pointer;padding:4px;}
+@media (prefers-reduced-motion:reduce){.pp-row{transition:none;}}
+
+/* ===================================================================
+   NEW visual widgets · cream/teal course tokens
+   wall · live-config · S-box · FORGERY LAB · budget · ORACLE PIPELINE
+   =================================================================== */
+.demo-cap{background:var(--accent-soft);border-radius:6px;padding:10px 14px;margin-top:14px;font-size:14.5px;min-height:54px;transition:background .3s}
+.demo-cap b{color:var(--accent-strong)}
+
+/* history strip + 3 rules */
+.hist-strip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0 2px;font-family:var(--mono)}
+.hist-block{border:2px solid var(--rule-strong);border-radius:8px;padding:8px 12px;background:var(--paper);font-size:14px;text-align:center}
+.hist-block.start{border-color:var(--info);background:var(--info-soft);color:var(--info)}
+.hist-block.accept{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-strong)}
+.hist-sep{color:var(--gold);font-weight:700;font-size:18px}
+.rules-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+@media(max-width:600px){.rules-3{grid-template-columns:1fr}}
+.rule-c{border:1px solid var(--rule);border-top:3px solid var(--accent);border-radius:6px;padding:10px 12px;background:var(--paper)}
+.rule-c .rn{font-family:var(--sans);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.rule-c .rt{font-size:14px;margin-top:3px}
+
+/* S1 · wall */
+.wall-stage{display:flex;align-items:center;justify-content:center;gap:4px;padding:24px 0 6px}
+.wall{font-family:var(--serif);font-size:54px;line-height:1;color:var(--warn);font-weight:700;user-select:none;transform:scaleY(1.12)}
+.wall-tape{display:flex;gap:0}
+.wall-cell{width:46px;height:50px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:18px;border:1.5px solid var(--rule-strong);border-right:0;background:var(--paper);position:relative;transition:.2s}
+.wall-cell:last-child{border-right:1.5px solid var(--rule-strong)}
+.wall-cell.head{background:var(--accent-soft);border-color:var(--accent);font-weight:700;transform:translateY(-4px)}
+.wall-cell.head::after{content:'▼';position:absolute;top:-21px;left:50%;transform:translateX(-50%);color:var(--accent);font-size:13px}
+.shake{animation:wsh .42s}
+@keyframes wsh{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+/* S2 · live config */
+.cm-stage{display:flex;justify-content:center;padding:28px 0 6px}
+.cm-tape{display:flex;gap:6px}
+.cm-cell{width:46px;height:52px;border:2px solid var(--rule-strong);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:18px;background:var(--paper);position:relative;transition:.25s}
+.cm-cell.head{border-color:var(--gold);background:var(--gold-soft);font-weight:700;color:#7a5c00}
+.cm-cell .hd{position:absolute;top:-23px;left:50%;transform:translateX(-50%);font-family:var(--sans);font-size:10px;color:var(--gold);font-weight:700;white-space:nowrap}
+.cm-controls{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-family:var(--sans);font-size:13px;color:var(--muted);margin-top:8px}
+.cm-string{margin:16px auto 0;width:max-content;max-width:100%;border:2px solid var(--gold);background:var(--gold-soft);border-radius:10px;padding:11px 22px;font-family:var(--mono);font-size:23px;letter-spacing:.09em;color:#6b4f00;text-align:center}
+.cm-string .st{color:var(--info);font-weight:700;animation:pop .3s}
+@keyframes pop{from{transform:scale(.6);opacity:.3}to{transform:scale(1);opacity:1}}
+
+/* S3 · S black box */
+.sbox-wrap{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:12px 0 4px}
+.sbox-in{font-family:var(--mono);font-size:19px}
+.sarr{color:var(--accent);font-size:26px;padding:0 8px}
+.sbox{width:92px;height:92px;border-radius:18px;background:linear-gradient(160deg,var(--accent),var(--accent-strong));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(28,74,63,.28)}
+.sbox .big{font-family:var(--serif);font-size:38px;font-weight:700;line-height:1}
+.sbox .sub{font-family:var(--sans);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.88;margin-top:2px}
+.souts{display:flex;flex-direction:column;gap:9px;padding-left:6px}
+.sout{font-family:var(--sans);font-size:13px;padding:8px 13px;border-radius:9px;font-weight:600}
+.sout.a{background:var(--accent-soft);color:var(--accent-strong)}
+.sout.r{background:var(--warn-soft);color:var(--warn)}
+.sout .c{font-family:var(--mono);font-weight:400}
+.road{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:16px}
+.road span{font-family:var(--sans);font-size:11px;color:var(--muted);background:var(--paper);border:1px solid var(--rule);border-radius:99px;padding:5px 11px}
+.road span.x{border-color:var(--warn);color:var(--warn);font-weight:600}
+.road b{color:var(--rule-strong)}
+
+/* S4 · FORGERY LAB */
+.forge-tape{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center;font-family:var(--mono);margin:14px 0 6px;min-height:56px}
+.fb{border:2px solid var(--rule-strong);border-radius:8px;padding:9px 13px;background:var(--paper);font-size:14px;text-align:center;position:relative;transition:.25s}
+.fb.s{border-color:var(--info);background:var(--info-soft);color:var(--info)}
+.fb.a{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-strong)}
+.fb.bad{border-color:var(--warn);background:var(--warn-soft);color:var(--warn);font-weight:700}
+.fb .flag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--warn);color:#fff;font-family:var(--sans);font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;white-space:nowrap}
+.fsep{color:var(--gold);font-weight:700;font-size:17px}
+.fsep.bad{color:var(--warn);text-decoration:line-through}
+.forge-stations{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+@media(max-width:560px){.forge-stations{grid-template-columns:1fr 1fr}}
+.fstation{border:1px solid var(--rule-strong);background:var(--paper);border-radius:7px;padding:10px;text-align:center;position:relative;transition:.25s}
+.fstation .fn{font-family:var(--sans);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.fstation .ft{font-family:var(--sans);font-size:13px;font-weight:700;margin-top:2px}
+.fstation .fr{font-size:18px;font-weight:700;height:22px;margin-top:3px}
+.fstation.scan{border-color:var(--gold);background:var(--gold-soft);transform:translateY(-3px);box-shadow:0 4px 12px rgba(181,139,0,.2)}
+.fstation.pass{border-color:var(--accent);background:var(--accent-soft)}
+.fstation.pass .fr{color:var(--accent)}
+.fstation.fail{border-color:var(--warn);background:var(--warn-soft)}
+.fstation.fail .fr{color:var(--warn)}
+.forge-verdict{font-family:var(--sans);font-size:14.5px;font-weight:600;padding:11px 14px;border-radius:7px;margin-top:4px;min-height:44px;background:var(--code-bg);color:var(--muted)}
+.forge-verdict.ok{background:var(--accent-soft);color:var(--accent-strong)}
+.forge-verdict.no{background:var(--warn-soft);color:var(--warn)}
+.forge-meter{font-family:var(--sans);font-size:11.5px;color:var(--dim);text-align:center;margin-top:8px}
+
+/* S5 · budget race */
+.budget{display:flex;flex-direction:column;gap:18px;margin:8px 0 2px}
+.bt-label{font-family:var(--sans);font-size:14px;font-weight:600;margin-bottom:7px}
+.bt-track{position:relative;height:36px;background:var(--code-bg);border:1px solid var(--rule);border-radius:8px;overflow:visible}
+.bt-track .clip{position:absolute;inset:0;border-radius:8px;overflow:hidden}
+.bt-wall{position:absolute;top:-4px;bottom:-4px;left:80%;width:3px;background:var(--warn);z-index:3;border-radius:2px}
+.bt-wall::after{content:'|x|';position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-family:var(--sans);font-size:10px;color:var(--warn);font-weight:700}
+.bt-fill{height:100%;width:0;transition:width 1.3s linear}
+.bt-fill.gen{background:repeating-linear-gradient(45deg,#e7b48f,#e7b48f 9px,#d99a68 9px,#d99a68 18px)}
+.bt-fill.gen.over{background:repeating-linear-gradient(45deg,var(--warn),var(--warn) 9px,#9c441c 9px,#9c441c 18px)}
+.bt-fill.ver{background:linear-gradient(90deg,var(--accent),#3f927d)}
+.bt-note{font-family:var(--sans);font-size:12.5px;color:var(--muted);margin-top:7px}
+.bt-note.bad{color:var(--warn);font-weight:600}.bt-note.good{color:var(--accent-strong);font-weight:600}
+
+/* S6 · ORACLE PIPELINE (machine R) */
+.pipe{position:relative;margin:18px 0 6px}
+.pipe-track{position:relative;height:6px;background:var(--rule);border-radius:3px;margin:0 40px 16px}
+.pipe-dot{position:absolute;top:50%;left:0;width:16px;height:16px;border-radius:50%;background:var(--gold);transform:translate(-50%,-50%);box-shadow:0 0 0 4px var(--gold-soft);transition:left 1.5s ease;opacity:0}
+.pipe-dot.run{opacity:1}
+.pipe-stages{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media(max-width:680px){.pipe-stages{grid-template-columns:repeat(5,minmax(70px,1fr));overflow-x:auto}}
+.stage{border:2px solid var(--rule-strong);background:var(--paper);border-radius:10px;padding:10px 8px;text-align:center;transition:.3s;opacity:.5}
+.stage.lit{opacity:1;border-color:var(--accent);box-shadow:0 4px 14px rgba(42,111,95,.12)}
+.stage.flip.lit{border-color:var(--gold);box-shadow:0 4px 14px rgba(181,139,0,.15)}
+.stage.out.lit{border-color:var(--accent-strong)}
+.stage-ic{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--accent-strong);line-height:1.1}
+.stage.flip .stage-ic{color:var(--gold)}
+.stage-lab{font-family:var(--sans);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:3px 0}
+.stage-val{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--ink);min-height:30px;display:flex;align-items:center;justify-content:center;line-height:1.2}
+.stage-val.acc{color:var(--accent-strong)}.stage-val.rej{color:var(--warn)}
+.pipe-verdict{font-family:var(--sans);font-size:14px;padding:12px 14px;border-radius:8px;margin-top:6px;min-height:46px;background:var(--code-bg);color:var(--muted);transition:.3s}
+.pipe-verdict.done{background:var(--warn-soft);color:var(--warn);font-weight:600}
+
+/* S7 · conclusion */
+.concl{background:linear-gradient(180deg,var(--accent-soft),#cfe8df);border:2px solid var(--accent);border-radius:12px;padding:20px 22px;margin:14px 0;text-align:center;box-shadow:0 6px 24px rgba(42,111,95,.14)}
+.concl .lead{font-family:var(--sans);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-strong);font-weight:700;margin-bottom:8px}
+.concl .stmt{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--accent-strong);line-height:1.4}
+.concl .stmt .qed{color:var(--gold)}
+@media(max-width:600px){.concl .stmt{font-size:18px}}
+
+
+/* contradiction chain (vertical) + four-check grid */
+.cflow{display:flex;flex-direction:column;align-items:center;gap:0;margin:16px 0}
+.cflow .step{background:var(--paper);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:6px;padding:9px 16px;font-size:14.5px;text-align:center;max-width:540px;width:100%}
+.cflow .step .lab{font-family:var(--sans);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:1px}
+.cflow .step.bad{border-left-color:var(--warn);background:var(--warn-soft);color:var(--warn);font-weight:600}
+.cflow .step.good{border-left-color:var(--accent);background:var(--accent-soft);color:var(--accent-strong);font-weight:700}
+.cflow .arr{color:var(--gold);font-size:17px;line-height:1.25;padding:2px 0}
+.checks-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+@media(max-width:600px){.checks-4{grid-template-columns:1fr 1fr}}
+.branch{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+@media(max-width:560px){.branch{grid-template-columns:1fr}}
+.exam-proof{counter-reset:ep;list-style:none;padding-left:0;margin:8px 0 0}
+.exam-proof li{position:relative;padding:7px 10px 7px 34px;font-size:14px;border-bottom:1px solid var(--rule)}
+.exam-proof li:last-child{border-bottom:0}
+.exam-proof li::before{counter-increment:ep;content:counter(ep);position:absolute;left:8px;top:7px;width:19px;height:19px;border-radius:50%;background:var(--gold);color:#fff;font-family:var(--sans);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* teaching visuals: mini tapes, configuration snapshot */
+.minitape{display:inline-flex;gap:3px;align-items:center;font-family:var(--mono);font-size:16px;flex-wrap:wrap;justify-content:center}
+.minitape .mc{width:32px;height:36px;border:1.5px solid var(--rule-strong);display:flex;align-items:center;justify-content:center;background:var(--paper);position:relative}
+.minitape .mc.head{border-color:var(--gold);background:var(--gold-soft);font-weight:700}
+.minitape .mc .cap{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);color:var(--gold);font-weight:700;font-size:12px;white-space:nowrap}
+.minitape .wallc{color:var(--warn);font-weight:700;font-size:24px;padding:0 2px}
+.minitape .inf{color:var(--dim);font-size:20px;letter-spacing:3px}
+.snap{display:flex;flex-direction:column;align-items:center;gap:6px;margin:16px 0 12px}
+.snap .minitape{margin-bottom:14px}
+.snap .lblrow{font-family:var(--sans);font-size:13px;color:var(--muted)}
+.snap .enc-arr{color:var(--gold);font-family:var(--sans);font-size:12.5px}
+.snap-enc{font-family:var(--mono);font-size:22px;letter-spacing:.08em;background:var(--gold-soft);border:2px solid var(--gold);border-radius:10px;padding:8px 22px;color:#6b4f00}
+.snap-enc .st{color:var(--info);font-weight:700}
+.cmp-tape{font-family:var(--sans);font-size:12.5px;color:var(--muted);margin-top:10px}
+.cflow .step .math{font-size:16px}
+.cflow .step .math sub{font-size:.7em}
+</style></head><body>
+
+<header class="tool-header">
+<div class="crumb">Computability &amp; Complexity · Problem 10 · Lecture 7 · Round 1 (30 pts)</div>
+<h1>E<sub>LBA</sub> is undecidable</h1>
+<p class="sub">No algorithm can decide whether a linear bounded automaton accepts <em>nothing</em>. We prove it <strong>by contradiction</strong>, using computation histories.</p>
+<p class="sub" style="font-family:var(--sans);font-size:13px;margin:0 0 4px;">Presented by <strong style="color:var(--accent-strong);">Wagd Haroon</strong> &nbsp;·&nbsp; 20220002386</p>
+<div class="tags"><span class="tag-pill">CLO-2</span><span class="tag-pill warn">R1 · 30 pts</span><span class="tag-pill info">L7</span><span class="tag-pill gold">8 slides</span></div>
+</header>
+
+<div class="wrap">
+
+<!-- SLIDE 1 -->
+<section id="s1">
+<div class="section-label">Step 1 · Meet the LBA — then E<sub>LBA</sub></div>
+
+<h3>First: what is an LBA?</h3>
+<p style="font-size:14.5px;margin-bottom:8px;">An <strong>LBA</strong> (Linear Bounded Automaton) is almost a Turing machine. It has <strong>states</strong>, a <strong>tape</strong>, and a <strong>head</strong> — and it reads, writes, and moves just like a TM. One rule is different:</p>
+<div class="key-idea"><strong>An LBA may use only the cells its input occupies.</strong> The head cannot move past the left wall ⊢ or the right wall ⊣.</div>
+
+<div class="branch">
+  <div class="callout"><h5>Turing machine — unbounded tape</h5>
+    <div class="minitape" style="margin-top:6px;"><span class="inf">…</span><span class="mc">1</span><span class="mc">0</span><span class="mc">1</span><span class="mc">0</span><span class="mc">1</span><span class="inf">…</span></div>
+    <div class="cmp-tape">can keep moving right forever — extra scratch space whenever it wants.</div>
+  </div>
+  <div class="callout warn"><h5>LBA — bounded tape</h5>
+    <div class="minitape" style="margin-top:6px;"><span class="wallc">⊢</span><span class="mc">1</span><span class="mc">0</span><span class="mc">1</span><span class="mc">0</span><span class="mc">1</span><span class="wallc">⊣</span></div>
+    <div class="cmp-tape">fenced inside the input — no room beyond ⊢ ⊣.</div>
+  </div>
+</div>
+
+<div class="widget">
+<div class="widget-title">The wall is real — push the head into it <span class="pill">interactive</span></div>
+<div class="wall-stage"><span class="wall">⊢</span><div class="wall-tape" id="wall-tape"></div><span class="wall">⊣</span></div>
+<div class="controls" style="justify-content:center;"><button class="btn ghost" id="wall-left">◀ move left</button><button class="btn ghost" id="wall-right">move right ▶</button></div>
+<div class="demo-cap" id="wall-cap"></div>
+</div>
+
+<h3>Two quick examples</h3>
+<div class="branch">
+  <div class="callout"><h5>Example A</h5><p style="margin:0;font-size:14px;">B accepts the string <code>101</code>.<br>L(B) = { <code>101</code> } — <strong>not empty</strong>.<br><span style="color:var(--accent-strong);font-weight:700;">→ B is NOT in E<sub>LBA</sub></span></p></div>
+  <div class="callout warn"><h5>Example B</h5><p style="margin:0;font-size:14px;">B rejects <em>every</em> string.<br>L(B) = ∅ — <strong>empty</strong>.<br><span style="color:var(--warn);font-weight:700;">→ B IS in E<sub>LBA</sub></span></p></div>
+</div>
+
+<h3>Now the formal definition</h3>
+<div class="math-block" style="font-size:20px;">E<sub>LBA</sub> = { ⟨B⟩ : L(B) = ∅ }</div>
+<div class="callout"><h5>In plain words</h5><p style="margin:0;font-size:14.5px;">E<sub>LBA</sub> is the set of LBAs that accept <strong>nothing at all</strong>. The question we want to answer: given ⟨B⟩, is L(B) empty? <strong>S</strong> is the imaginary machine we&#39;ll pretend can answer this — the whole proof hangs on whether S can exist.</p></div>
+
+<div class="callout info"><h5>Why this matters</h5><p style="margin:0;font-size:14.5px;"><strong>A<sub>LBA</sub></strong> (&ldquo;does B accept <em>this one</em> input?&rdquo;) is <strong>decidable</strong> — a bounded tape has only finitely many configurations. <strong>E<sub>LBA</sub></strong> asks about <em>every</em> possible input — no single bound. That gap is the crack we exploit.</p></div>
+</section>
+
+<!-- SLIDE 2 -->
+<section id="s2">
+<div class="section-label">Step 2 · Configuration &amp; computation history</div>
+<div class="key-idea">These two objects are the heart of the proof — because <strong>B<sub>M,w</sub> will <em>check</em> them, never run them.</strong> So let us see exactly what they look like.</div>
+
+<h3>What is a configuration?</h3>
+<p style="font-size:14.5px;margin-bottom:4px;">A <strong>configuration</strong> is one <em>snapshot</em> of the machine. It records three things:</p>
+<p style="font-size:14px;margin:0 0 6px;">• the <strong>tape contents</strong> &nbsp;• the <strong>current state</strong> &nbsp;• the <strong>head position</strong></p>
+
+<div class="snap">
+  <div class="minitape">
+    <span class="mc">1</span>
+    <span class="mc head">0<span class="cap">▲ head</span></span>
+    <span class="mc">1</span>
+    <span class="mc">1</span>
+  </div>
+  <div class="lblrow">state = <span class="state-display">q₂</span></div>
+  <div class="enc-arr">↓ encode it · the state symbol sits <b>just left of the cell under the head</b></div>
+  <div class="snap-enc">1 <span class="st">q₂</span> 0 1 1</div>
+</div>
+
+<div class="widget">
+<div class="widget-title">Watch the configuration change as the head moves <span class="pill">interactive</span></div>
+<div class="cm-stage"><div class="cm-tape" id="cm-tape"></div></div>
+<div class="cm-controls">
+  <button class="btn ghost" id="cm-left">◀ head</button>
+  <span>state</span>
+  <span class="toggle-group" id="cm-state"><button data-q="1">q₁</button><button class="active" data-q="2">q₂</button><button data-q="3">q₃</button></span>
+  <button class="btn ghost" id="cm-right">head ▶</button>
+</div>
+<div class="cm-string" id="cm-string"></div>
+<div class="demo-cap">Move the head or change the state — the encoded configuration updates live. One string = one snapshot.</div>
+</div>
+
+<h3>From one snapshot to a whole run</h3>
+<p style="font-size:14.5px;margin-bottom:4px;">As M runs, each step produces the next configuration. Here is M on input <code>1011</code>, snapshot by snapshot:</p>
+<div class="cflow">
+  <div class="step"><span class="lab">configuration 1 · start</span><span class="math">q<sub>0</sub> 1011</span></div>
+  <div class="arr">↓ one legal step</div>
+  <div class="step"><span class="lab">configuration 2</span><span class="math">1 q<sub>1</sub> 011</span></div>
+  <div class="arr">↓ one legal step</div>
+  <div class="step"><span class="lab">configuration 3</span><span class="math">10 q<sub>2</sub> 11</span></div>
+  <div class="arr">↓ one legal step</div>
+  <div class="step good"><span class="lab">configuration 4 · accepting</span><span class="math">101 q<sub>accept</sub> 1</span></div>
+</div>
+
+<div class="branch">
+  <div class="callout"><h5>Configuration = one photograph</h5><p style="margin:0;font-size:14px;">a single frozen snapshot of the machine.</p></div>
+  <div class="callout"><h5>History = the photo album</h5><p style="margin:0;font-size:14px;">every snapshot in order, from start to accept.</p></div>
+</div>
+
+<div class="key-idea">Glue those snapshots in order, separated by <code>#</code>. That one long string <em>is</em> the <strong>accepting computation history</strong>:</div>
+<div class="hist-strip">
+  <div class="hist-block start">q<sub>0</sub>1011</div><span class="hist-sep">#</span>
+  <div class="hist-block">1q<sub>1</sub>011</div><span class="hist-sep">#</span>
+  <div class="hist-block">10q<sub>2</sub>11</div><span class="hist-sep">#</span>
+  <div class="hist-block accept">101q<sub>accept</sub>1</div>
+</div>
+<p style="text-align:center;font-family:var(--sans);font-size:13px;color:var(--muted);margin:8px 0 0;">written compactly: &nbsp;<span class="math">C<sub>1</sub> # C<sub>2</sub> # C<sub>3</sub> # C<sub>4</sub></span></p>
+
+<div class="callout info" style="margin-top:14px;"><h5>Why this matters</h5><p style="margin:0;font-size:14px;">A history is a <strong>static record you can verify by eye</strong> — no need to run M. Hold onto that: it is the entire trick.</p></div>
+</section>
+
+<!-- SLIDE 3 -->
+<section id="s3">
+<div class="section-label">Step 3 · Assume S exists — and aim at A<sub>TM</sub></div>
+<div class="callout info"><h5>Terminology — say it exactly</h5><p style="margin:0;font-size:14.5px;">This is a <strong>proof by contradiction</strong>: we <em>assume a decider for E<sub>LBA</sub> exists</em>, then derive a contradiction. (Not a &ldquo;reduction by contradiction.&rdquo;)</p></div>
+
+<p style="font-size:14.5px;">Pretend a machine <strong>S</strong> always halts and decides E<sub>LBA</sub> perfectly. We can&#39;t build it — we only <em>suppose</em> it exists.</p>
+
+<div class="widget">
+<div class="widget-title">S · the decider we pretend exists</div>
+<div class="sbox-wrap">
+  <span class="sbox-in">⟨B⟩</span><span class="sarr">→</span>
+  <div class="sbox"><span class="big">S</span><span class="sub">E_LBA decider</span></div>
+  <span class="sarr">→</span>
+  <div class="souts"><div class="sout a">accept &nbsp;<span class="c">if L(B) = ∅</span></div><div class="sout r">reject &nbsp;<span class="c">if L(B) ≠ ∅</span></div></div>
+</div>
+<div class="road"><span>assume · S</span><b>→</b><span>build · B<sub>M,w</sub></span><b>→</b><span>connect</span><b>→</b><span>decide · A<sub>TM</sub></span><b>→</b><span class="x">✗ impossible</span></div>
+</div>
+
+<div class="key-idea"><strong>The target.</strong> We&#39;ll bend S into answering <span class="math">A<sub>TM</sub> = { ⟨M,w⟩ : M accepts w }</span> — &ldquo;does M accept w?&rdquo; — a question <strong>already proven impossible</strong>. If S lets us answer it, S cannot exist.</div>
+</section>
+
+<!-- SLIDE 4 -->
+<section id="s4">
+<div class="section-label">Step 4 · Build B<sub>M,w</sub> — it verifies, it never runs M</div>
+<div class="key-idea">From ⟨M, w⟩ we just <strong>write down</strong> a new LBA <strong>B<sub>M,w</sub></strong>. Its only job: check whether its input <strong>x</strong> is a valid <em>accepting computation history</em> of M on w.<br>So &ldquo;<strong>B<sub>M,w</sub> accepts something</strong>&rdquo; means &ldquo;<strong>a proof that M accepts w exists.</strong>&rdquo;</div>
+
+<div class="callout warn"><h5>⚠ The mistake everyone makes — read twice</h5><p style="margin:0;font-size:14.5px;"><strong>B<sub>M,w</sub> does NOT simulate M.</strong> It only <strong>verifies</strong> a history you hand it. Verifying fits inside |x| cells — a legal LBA. Simulating an arbitrary TM could need unbounded scratch space — impossible for an LBA. <em>Verify vs. simulate is the whole technique.</em></p></div>
+
+<div class="branch">
+  <div class="callout warn"><h5>✗ Simulating M</h5><p style="margin:0;font-size:14px;">• actually <strong>run</strong> M<br>• needs extra working tape<br>• may need <strong>unbounded</strong> space<br>• an LBA has no room → <strong>impossible</strong></p></div>
+  <div class="callout"><h5>✓ Verifying a history</h5><p style="margin:0;font-size:14px;">• check format<br>• check start configuration<br>• check legal transitions<br>• check accepting configuration<br>• uses only the cells of x → <strong>B<sub>M,w</sub> is an LBA</strong></p></div>
+</div>
+
+<h3>B<sub>M,w</sub> runs four local checks on x</h3>
+<div class="checks-4">
+  <div class="rule-c"><div class="rn">1 · format</div><div class="rt">x parses as C<sub>1</sub>#C<sub>2</sub>#…#C<sub>ℓ</sub>.</div></div>
+  <div class="rule-c"><div class="rn">2 · start</div><div class="rt">C<sub>1</sub> = q<sub>0</sub>w (correct start config).</div></div>
+  <div class="rule-c"><div class="rn">3 · steps</div><div class="rt">Every (C<sub>i</sub>,&nbsp;C<sub>i+1</sub>) is one legal δ-move.</div></div>
+  <div class="rule-c"><div class="rn">4 · accept</div><div class="rt">C<sub>ℓ</sub> contains q<sub>accept</sub>.</div></div>
+</div>
+
+<div class="widget">
+<div class="widget-title">The Forgery Lab — try to fool B<sub>M,w</sub> <span class="pill">you are the adversary</span></div>
+<div class="controls">
+  <label>You submit:
+    <select id="forge-pick">
+      <option value="genuine">the genuine accepting history</option>
+      <option value="format">a garbled string (no clean # blocks)</option>
+      <option value="start">a history with a faked start</option>
+      <option value="step">a history with one illegal step</option>
+      <option value="reject">a run that ends in q_reject</option>
+    </select>
+  </label>
+  <button class="play-btn" id="forge-run">▶ Run B&#39;s checks</button>
+  <button class="btn ghost" id="forge-reset">Reset</button>
+</div>
+<div class="forge-tape" id="forge-tape"></div>
+<div class="forge-stations" id="forge-stations"></div>
+<div class="forge-verdict" id="forge-verdict">Pick a submission and run B&#39;s four checks. Notice: only the <em>genuine</em> history is ever accepted.</div>
+<div class="forge-meter" id="forge-meter">tape used by B = |x| cells · B never runs M · the head never leaves the input</div>
+</div>
+
+<div class="widget">
+<div class="widget-title">Why this fits in an LBA · verify vs. simulate <span class="pill">press play</span></div>
+<div class="budget">
+  <div><div class="bt-label">✗ &nbsp;Simulate M (generate the run)</div>
+    <div class="bt-track"><div class="bt-wall"></div><div class="clip"><div class="bt-fill gen" id="bud-gen"></div></div></div>
+    <div class="bt-note" id="bud-gen-note">an arbitrary TM can need ever more scratch tape — it overruns the |x| wall</div></div>
+  <div><div class="bt-label">✓ &nbsp;Verify a given x (what B<sub>M,w</sub> does)</div>
+    <div class="bt-track"><div class="bt-wall"></div><div class="clip"><div class="bt-fill ver" id="bud-ver"></div></div></div>
+    <div class="bt-note" id="bud-ver-note">every check is local — the head stays inside the |x| cells, never more</div></div>
+</div>
+<div class="controls" style="justify-content:flex-start;"><button class="play-btn" id="bud-play">▶ Play</button><button class="btn ghost" id="bud-reset">Reset</button></div>
+</div>
+</section>
+
+<!-- SLIDE 5 -->
+<section id="s5">
+<div class="section-label">Step 5 · The key connection</div>
+<p style="font-size:14.5px;">B<sub>M,w</sub> accepts a string <em>only</em> when a real accepting history exists. So its emptiness mirrors M&#39;s behaviour exactly:</p>
+
+<div class="branch">
+  <div class="callout"><h5>If M accepts w</h5><p style="margin:0 0 6px;font-size:14px;">an accepting history exists → B<sub>M,w</sub> accepts it →</p><div class="math-block" style="margin:0;font-size:18px;">L(B<sub>M,w</sub>) ≠ ∅</div></div>
+  <div class="callout warn"><h5>If M does NOT accept w</h5><p style="margin:0 0 6px;font-size:14px;">no accepting history exists → B<sub>M,w</sub> accepts nothing →</p><div class="math-block" style="margin:0;font-size:18px;">L(B<sub>M,w</sub>) = ∅</div></div>
+</div>
+
+<div class="key-idea" style="text-align:center;"><span class="math" style="font-size:21px;">L(B<sub>M,w</sub>) ≠ ∅ &nbsp;⟺&nbsp; M accepts w</span></div>
+
+<div class="callout info"><h5>Why a passing string must be the <em>real</em> run</h5><p style="margin:0;font-size:14px;">M is deterministic — from q<sub>0</sub>w there is exactly one legal next step each time. So the only string that can clear all four checks <em>is</em> M&#39;s genuine accepting history. No forgery survives.</p></div>
+</section>
+
+<!-- SLIDE 6 -->
+<section id="s6">
+<div class="section-label">Step 6 · Use S — build a decider R for A<sub>TM</sub></div>
+<p style="font-size:14.5px;">Emptiness is exactly what S answers. Wire S into a machine <strong>R</strong> and push ⟨M,&nbsp;w⟩ through it:</p>
+
+<div class="widget">
+<div class="widget-title">Machine R · how S would decide A<sub>TM</sub> <span class="pill">press play</span></div>
+<div class="controls">
+  <span style="font-family:var(--sans);font-size:13px;color:var(--muted);">Suppose:</span>
+  <span class="toggle-group" id="pipe-prem"><button class="active" data-p="1">M accepts w</button><button data-p="0">M does NOT accept w</button></span>
+  <button class="play-btn" id="pipe-play">▶ Send ⟨M,w⟩ through</button>
+  <button class="btn ghost" id="pipe-reset">Reset</button>
+</div>
+<div class="pipe">
+  <div class="pipe-track"><div class="pipe-dot" id="pipe-dot"></div></div>
+  <div class="pipe-stages" id="pipe-stages">
+    <div class="stage in"  data-s="in"><div class="stage-ic">⟨M,w⟩</div><div class="stage-lab">input</div><div class="stage-val"></div></div>
+    <div class="stage" data-s="build"><div class="stage-ic">⚙</div><div class="stage-lab">construct</div><div class="stage-val">⟨B<sub>M,w</sub>⟩</div></div>
+    <div class="stage" data-s="oracle"><div class="stage-ic">S</div><div class="stage-lab">oracle · empty?</div><div class="stage-val"></div></div>
+    <div class="stage flip" data-s="flip"><div class="stage-ic">⇄</div><div class="stage-lab">flip</div><div class="stage-val"></div></div>
+    <div class="stage out" data-s="out"><div class="stage-ic">R</div><div class="stage-lab">answer</div><div class="stage-val"></div></div>
+  </div>
+</div>
+<div class="pipe-verdict" id="pipe-verdict">Toggle the supposition, then send the instance through. R always lands on the correct A<sub>TM</sub> answer.</div>
+</div>
+
+<div class="branch">
+  <div class="callout"><h5>S accepts → L = ∅</h5><p style="margin:0;font-size:14px;">M does <strong>not</strong> accept w → R <strong>rejects</strong>.</p></div>
+  <div class="callout"><h5>S rejects → L ≠ ∅</h5><p style="margin:0;font-size:14px;">M <strong>does</strong> accept w → R <strong>accepts</strong>.</p></div>
+</div>
+<div class="callout warn"><h5>Mind the flip</h5><p style="margin:0;font-size:14px;">R returns the <em>opposite</em> of S — formally A<sub>TM</sub> ≤<sub>m</sub> ¬E<sub>LBA</sub>. Dropping this negation is the most common slip.</p></div>
+</section>
+
+<!-- SLIDE 7 -->
+<section id="s7">
+<div class="section-label">Step 7 · Contradiction → conclusion</div>
+
+<div class="cflow">
+  <div class="step"><span class="lab">assume</span>S exists · decides E<sub>LBA</sub></div>
+  <div class="arr">↓</div>
+  <div class="step"><span class="lab">build</span>the LBA B<sub>M,w</sub></div>
+  <div class="arr">↓</div>
+  <div class="step"><span class="lab">build</span>the machine R (build B<sub>M,w</sub>, run S, flip)</div>
+  <div class="arr">↓</div>
+  <div class="step"><span class="lab">consequence</span>R decides A<sub>TM</sub></div>
+  <div class="arr">↓</div>
+  <div class="step">but A<sub>TM</sub> is undecidable</div>
+  <div class="arr">↓</div>
+  <div class="step bad">Contradiction ✗</div>
+  <div class="arr">↓</div>
+  <div class="step good">S cannot exist</div>
+  <div class="arr">↓</div>
+  <div class="step good">E<sub>LBA</sub> is undecidable ∎</div>
+</div>
+
+<div class="theorem-box">
+<div class="theorem-label">Exam-ready proof · what you&#39;d write</div>
+<ol class="exam-proof">
+  <li>Assume, for contradiction, a decider <strong>S</strong> for E<sub>LBA</sub>.</li>
+  <li>Given ⟨M, w⟩, construct the LBA <strong>B<sub>M,w</sub></strong>.</li>
+  <li>B<sub>M,w</sub> <strong>verifies</strong> accepting computation histories of M on w (format, start, legal steps, accept) — it never runs M.</li>
+  <li>L(B<sub>M,w</sub>) = ∅ ⟺ M does <strong>not</strong> accept w.</li>
+  <li>So R (build B<sub>M,w</sub>, run S, flip) <strong>decides A<sub>TM</sub></strong>.</li>
+  <li>But A<sub>TM</sub> is <strong>undecidable</strong>.</li>
+  <li>Contradiction.</li>
+  <li>Therefore <strong>E<sub>LBA</sub> is undecidable.</strong></li>
+</ol>
+</div>
+
+<div class="concl">
+  <div class="lead">Theorem</div>
+  <div class="stmt">E<sub>LBA</sub> is <strong>undecidable</strong>. <span class="qed">∎</span></div>
+</div>
+<p class="recap" style="font-style:italic;margin-top:10px;">Source: Sipser, <em>Introduction to the Theory of Computation</em>, §5.1, Theorem 5.10.</p>
+</section>
+
+<!-- SLIDE 8 -->
+<section id="exam">
+<div class="section-label">Exam practice</div>
+<div class="exercise">
+<div class="ex-num">Exam · Round 1 · 30 pts</div>
+<p style="font-size:18px;margin:8px 0;"><strong>Prove that E<sub>LBA</sub> is undecidable.</strong></p>
+<p style="color:var(--muted);font-size:14.5px;">Try it on paper first. Open the hints one at a time, then reveal a compact, exam-ready solution.</p>
+
+<details><summary>Hint 1 — which undecidable problem do we use?</summary><div class="hint">Reduce from A<sub>TM</sub>.</div></details>
+<details><summary>Hint 2 — what is the opening move?</summary><div class="hint">Assume, for contradiction, a decider S for E<sub>LBA</sub> exists.</div></details>
+<details><summary>Hint 3 — what do we construct?</summary><div class="hint">An LBA B<sub>M,w</sub>.</div></details>
+<details><summary>Hint 4 — what does it do?</summary><div class="hint">It does <strong>not</strong> simulate M. It <strong>verifies</strong> whether its input is a valid accepting computation history of M on w.</div></details>
+<details><summary>Hint 5 — the key equivalence?</summary><div class="hint">L(B<sub>M,w</sub>) ≠ ∅ &nbsp;⟺&nbsp; M accepts w.</div></details>
+<details><summary>Hint 6 — where is the contradiction?</summary><div class="hint">S would decide A<sub>TM</sub> — which is undecidable. End with a clear conclusion.</div></details>
+
+<button type="button" class="pp-trigger" id="pp-trigger" aria-expanded="false">Show full solution (step by step)</button>
+<div class="pp-sheet" id="pp-sheet" hidden>
+<div class="pp-head"><span class="pp-eyebrow">Worked solution · what you&#39;d write in the exam</span><span class="pp-count" id="pp-count">Step 1 of 6</span></div>
+<div class="pp-row written" data-i="1"><span class="pp-num">1</span><div class="pp-body"><strong>Assume for contradiction.</strong> Suppose E<sub>LBA</sub> is decidable; let S be a decider for it.</div></div>
+<div class="pp-row" data-i="2"><span class="pp-num">2</span><div class="pp-body"><strong>Reduce from A<sub>TM</sub>.</strong> Given ⟨M, w⟩, construct an LBA B<sub>M,w</sub>.</div></div>
+<div class="pp-row" data-i="3"><span class="pp-num">3</span><div class="pp-body"><strong>What B<sub>M,w</sub> does — verify, not simulate.</strong> It accepts x iff x is a valid accepting computation history of M on w: format C<sub>1</sub>#…#C<sub>ℓ</sub>, start C<sub>1</sub> = q<sub>0</sub>w, every step C<sub>i</sub>→C<sub>i+1</sub> legal, and C<sub>ℓ</sub> contains q<sub>accept</sub>. Each check is local, so |x| cells suffice — a valid LBA.</div></div>
+<div class="pp-row" data-i="4"><span class="pp-num">4</span><div class="pp-body"><strong>Key equivalence.</strong> L(B<sub>M,w</sub>) ≠ ∅ ⟺ M accepts w.</div></div>
+<div class="pp-row" data-i="5"><span class="pp-num">5</span><div class="pp-body"><strong>Decide A<sub>TM</sub> with R.</strong> On ⟨M, w⟩: build B<sub>M,w</sub>, run S on ⟨B<sub>M,w</sub>⟩; if S rejects (non-empty) accept, if S accepts (empty) reject. R halts and is correct, so R decides A<sub>TM</sub>.</div></div>
+<div class="pp-row pp-qed" data-i="6"><span class="pp-num">6</span><div class="pp-body"><strong>Contradiction and conclusion.</strong> A<sub>TM</sub> is undecidable, so no such R exists. The only assumption was S — therefore S cannot exist. <strong>Hence E<sub>LBA</sub> is undecidable.</strong> ∎</div></div>
+<div class="pp-ctrl"><button type="button" class="pp-back" id="pp-back" disabled>← Back</button><div class="pp-dots" id="pp-dots"></div><button type="button" class="pp-next" id="pp-next">Next line →</button></div>
+<div class="pp-resetwrap"><button type="button" class="pp-reset" id="pp-reset">start over</button></div>
+</div>
+</div>
+</section>
+
+</div>
+<footer class="foot">Problem 10 · BCS 402 · Computability &amp; Complexity · Wagd Haroon — 20220002386</footer>
+
+<script>
+/* ---- slide presentation layer (sections paginate into slides) ---- */
+(function () {
+  function init() {
+    var sections = Array.prototype.slice.call(document.querySelectorAll('.wrap > section'));
+    if (sections.length <= 1) return;
+    var MEM = {};
+    function safeGet(k){ return (k in MEM) ? MEM[k] : null; }
+    function safeSet(k,v){ MEM[k] = v; }
+
+    var mode = 'slides';
+    var current = 0;
+
+    function indexFromHash(h){
+      if(!h) return null; h = h.replace(/^#/, '');
+      var m = h.match(/^slide=(\d+)$/);
+      if(m) return Math.max(0, Math.min(sections.length-1, parseInt(m[1],10)-1));
+      for(var i=0;i<sections.length;i++){ if(sections[i].id===h) return i; }
+      return null;
+    }
+    var hashIdx = indexFromHash(location.hash);
+    if(hashIdx!==null) current = hashIdx;
+    if(current>=sections.length) current = 0;
+
+    function titleFor(section, idx){
+      var lbl = section.querySelector('.section-label'); if(lbl) return lbl.textContent.trim();
+      var h2 = section.querySelector('h2'); if(h2) return h2.textContent.trim();
+      return 'Slide ' + (idx+1);
+    }
+
+    function buildUI(){
+      var prog = document.createElement('div'); prog.id='slide-progress';
+      prog.innerHTML = '<div id="slide-progress-fill"></div>'; document.body.appendChild(prog);
+
+      var overlay = document.createElement('div'); overlay.id='slide-title-overlay';
+      overlay.textContent='slide 1'; document.body.appendChild(overlay);
+
+      var nav = document.createElement('div'); nav.id='slide-nav';
+      nav.innerHTML = '<button id="slide-prev" aria-label="Previous slide">&#8592; Prev</button>'
+        + '<div id="slide-dots" role="tablist"></div>'
+        + '<span id="slide-counter">1 / ' + sections.length + '</span>'
+        + '<button id="slide-mode" title="Toggle slide / scroll mode" style="background:var(--paper);color:var(--accent);border:1px solid var(--rule-strong);min-width:90px;">&#10515; Scroll</button>'
+        + '<button id="slide-next" aria-label="Next slide">Next &#8594;</button>';
+      document.body.appendChild(nav);
+
+      var dots = document.getElementById('slide-dots');
+      for(var i=0;i<sections.length;i++){
+        var d = document.createElement('div'); d.className='dot';
+        d.title = titleFor(sections[i], i);
+        (function(idx){ d.onclick = function(){ goTo(idx); }; })(i);
+        dots.appendChild(d);
+      }
+      document.getElementById('slide-prev').onclick = prev;
+      document.getElementById('slide-next').onclick = next;
+      document.getElementById('slide-mode').onclick = toggleMode;
+
+      document.addEventListener('keydown', function(e){
+        if(mode!=='slides') return;
+        var t=e.target.tagName;
+        if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+        if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); prev(); }
+        else if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){ e.preventDefault(); next(); }
+        else if(e.key==='Home'){ e.preventDefault(); goTo(0); }
+        else if(e.key==='End'){ e.preventDefault(); goTo(sections.length-1); }
+        else if(e.key==='Escape'){ e.preventDefault(); toggleMode(); }
+      });
+
+      var hint = document.createElement('div'); hint.id='slide-hint';
+      hint.textContent='\u2190 \u2192 for slides \u00b7 Esc for scroll mode';
+      document.body.appendChild(hint);
+      setTimeout(function(){ hint.classList.add('show'); }, 800);
+      setTimeout(function(){ hint.classList.remove('show'); }, 4500);
+    }
+
+    function prev(){ if(current>0) goTo(current-1); }
+    function next(){ if(current<sections.length-1) goTo(current+1); }
+    function goTo(idx){ if(idx<0||idx>=sections.length) return; current=idx; applyState(); }
+
+    function applyState(){
+      if(mode==='slides'){
+        document.body.classList.add('paginated');
+        sections.forEach(function(s,i){
+          s.classList.toggle('slide-active', i===current);
+          if(!s.querySelector('.slide-badge')){
+            var badge=document.createElement('div'); badge.className='slide-badge';
+            badge.textContent='Slide '+(i+1)+' of '+sections.length;
+            s.insertBefore(badge, s.firstChild);
+          }
+        });
+        document.getElementById('slide-counter').textContent=(current+1)+' / '+sections.length;
+        Array.prototype.forEach.call(document.querySelectorAll('#slide-dots .dot'), function(d,i){ d.classList.toggle('active', i===current); });
+        var fill=document.getElementById('slide-progress-fill'); if(fill) fill.style.width=((current+1)/sections.length*100)+'%';
+        var ov=document.getElementById('slide-title-overlay'); if(ov) ov.textContent=titleFor(sections[current], current);
+        document.getElementById('slide-prev').disabled=(current===0);
+        document.getElementById('slide-next').disabled=(current===sections.length-1);
+        document.getElementById('slide-mode').textContent='\u2913 Scroll';
+        try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(_){}
+        safeSet('slide', String(current));
+        try{ history.replaceState(null,'','#slide='+(current+1)); }catch(_){}
+      } else {
+        document.body.classList.remove('paginated');
+        sections.forEach(function(s){ s.classList.remove('slide-active'); });
+        document.getElementById('slide-mode').textContent='\u25a4 Slides';
+        try{ history.replaceState(null,'',location.pathname); }catch(_){}
+      }
+    }
+    function toggleMode(){ mode=(mode==='slides')?'scroll':'slides'; applyState(); }
+
+    window.addEventListener('hashchange', function(){
+      if(mode!=='slides') return;
+      var idx=indexFromHash(location.hash);
+      if(idx!==null && idx!==current){ current=idx; applyState(); }
+    });
+
+    buildUI(); applyState();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
+<script>
+/* ---- step-by-step worked solution reveal ---- */
+(function(){
+  function init(){
+    var trigger=document.getElementById('pp-trigger');
+    var sheet=document.getElementById('pp-sheet');
+    if(!trigger||!sheet) return;
+    var rows=Array.prototype.slice.call(sheet.querySelectorAll('.pp-row'));
+    var TOTAL=rows.length, shown=1;
+    var nextB=document.getElementById('pp-next');
+    var backB=document.getElementById('pp-back');
+    var countEl=document.getElementById('pp-count');
+    var dotsEl=document.getElementById('pp-dots');
+    var resetB=document.getElementById('pp-reset');
+    for(var d=0;d<TOTAL;d++){ dotsEl.appendChild(document.createElement('i')); }
+    var dots=Array.prototype.slice.call(dotsEl.children);
+    function render(){
+      rows.forEach(function(r,i){ if(i<shown) r.classList.add('written'); else r.classList.remove('written'); });
+      dots.forEach(function(x,i){ x.classList.toggle('on', i<shown); });
+      countEl.textContent='Step '+shown+' of '+TOTAL;
+      backB.disabled=shown<=1;
+      if(shown>=TOTAL){ nextB.textContent='Solved \u220e'; nextB.disabled=true; }
+      else { nextB.textContent='Next line \u2192'; nextB.disabled=false; }
+    }
+    trigger.addEventListener('click', function(){
+      if(sheet.hasAttribute('hidden')){ sheet.removeAttribute('hidden'); trigger.setAttribute('aria-expanded','true'); trigger.textContent='Hide solution'; render(); }
+      else { sheet.setAttribute('hidden',''); trigger.setAttribute('aria-expanded','false'); trigger.textContent='Show full solution (step by step)'; }
+    });
+    nextB.addEventListener('click', function(){ if(shown<TOTAL){ shown++; render(); var last=rows[shown-1]; if(last&&last.scrollIntoView) last.scrollIntoView({behavior:'smooth',block:'nearest'}); } });
+    backB.addEventListener('click', function(){ if(shown>1){ shown--; render(); } });
+    resetB.addEventListener('click', function(){ shown=1; render(); });
+    render();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
+<script>
+/* ---- S1 wall ---- */
+(function(){
+  var tape=['a','b','b','a','a'],head=2,N=tape.length;
+  var el=document.getElementById('wall-tape'); if(!el) return;
+  var cap=document.getElementById('wall-cap');
+  function draw(){ el.innerHTML=''; tape.forEach(function(s,i){ var c=document.createElement('div'); c.className='wall-cell'+(i===head?' head':''); c.textContent=s; el.appendChild(c); }); }
+  function bump(side){ var c=el.children[side==='L'?0:N-1]; c.classList.add('shake'); setTimeout(function(){c.classList.remove('shake');},450);
+    cap.innerHTML='<b>Blocked.</b> The head is at the '+(side==='L'?'left':'right')+' wall and cannot step past it. A Turing machine could keep going — an LBA cannot.'; }
+  document.getElementById('wall-left').onclick=function(){ if(head>0){head--;draw();cap.innerHTML='Head over cell '+head+' (the <b>'+tape[head]+'</b>). Inside the input — fine.';} else bump('L'); };
+  document.getElementById('wall-right').onclick=function(){ if(head<N-1){head++;draw();cap.innerHTML='Head over cell '+head+' (the <b>'+tape[head]+'</b>). Inside the input — fine.';} else bump('R'); };
+  draw(); cap.innerHTML='Input of length '+N+'. The head roams these cells freely — but the walls ⊢ ⊣ are absolute. Try pushing past either end.';
+})();
+</script>
+
+<script>
+/* ---- S2 live config ---- */
+(function(){
+  var tape=['1','0','1','1'],head=1,q=2,N=tape.length;
+  var tEl=document.getElementById('cm-tape'); if(!tEl) return;
+  var sEl=document.getElementById('cm-string');
+  function dT(){ tEl.innerHTML=''; tape.forEach(function(s,i){ var c=document.createElement('div'); c.className='cm-cell'+(i===head?' head':''); c.textContent=s; if(i===head){var h=document.createElement('span');h.className='hd';h.textContent='head';c.appendChild(h);} tEl.appendChild(c); }); }
+  function dS(){ var L=tape.slice(0,head).join(''),R=tape.slice(head).join(''),p=[]; if(L)p.push(L); p.push('<span class="st">q<sub>'+q+'</sub></span>'); p.push(R); sEl.innerHTML=p.join(' '); }
+  function d(){ dT(); dS(); }
+  document.getElementById('cm-left').onclick=function(){ if(head>0){head--;d();} };
+  document.getElementById('cm-right').onclick=function(){ if(head<N-1){head++;d();} };
+  var tog=[].slice.call(document.querySelectorAll('#cm-state button'));
+  tog.forEach(function(b){ b.onclick=function(){ q=+b.getAttribute('data-q'); tog.forEach(function(x){x.classList.toggle('active',x===b);}); dS(); }; });
+  d();
+})();
+</script>
+
+<script>
+/* ---- S4 Forgery Lab ---- */
+(function(){
+  var tapeEl=document.getElementById('forge-tape'); if(!tapeEl) return;
+  var stEl=document.getElementById('forge-stations'),vEl=document.getElementById('forge-verdict');
+  var pick=document.getElementById('forge-pick'),runB=document.getElementById('forge-run'),resetB=document.getElementById('forge-reset');
+  var STATIONS=[{n:'Check 1',t:'Format'},{n:'Check 2',t:'Start'},{n:'Check 3',t:'Steps'},{n:'Check 4',t:'Accept'}];
+  // each scenario: blocks (with optional bad index / bad sep), failAt (station idx or -1), msgs
+  function scenario(v){
+    if(v==='genuine') return {blocks:['C₁ = q₀w','C₂','C₃','C₄ ∋ q_accept'],cls:['s','','','a'],bad:-1,badSep:-1,fail:-1};
+    if(v==='format')  return {blocks:['C₁ C₂','C₃##C₄'],cls:['bad','bad'],bad:-1,badSep:0,flag:'no clean # blocks',fail:0};
+    if(v==='start')   return {blocks:['C₁ = q₅v','C₂','C₃','C₄ ∋ q_accept'],cls:['bad','','','a'],bad:0,flag:'≠ q₀w',fail:1};
+    if(v==='step')    return {blocks:['C₁ = q₀w','C₂','C₃','C₄ ∋ q_accept'],cls:['s','','bad','a'],bad:2,flag:'illegal δ-jump',fail:2};
+    if(v==='reject')  return {blocks:['C₁ = q₀w','C₂','C₃','C₄ ∋ q_reject'],cls:['s','','','bad'],bad:3,flag:'q_reject, not q_accept',fail:3};
+  }
+  var cur=scenario('genuine'),timer=[];
+  function drawTape(){
+    tapeEl.innerHTML='';
+    cur.blocks.forEach(function(b,i){
+      var d=document.createElement('div'); d.className='fb '+(cur.cls[i]||''); d.innerHTML=b;
+      if(cur.bad===i&&cur.flag){ var f=document.createElement('span'); f.className='flag'; f.textContent=cur.flag; d.appendChild(f); }
+      tapeEl.appendChild(d);
+      if(i<cur.blocks.length-1){ var s=document.createElement('span'); s.className='fsep'+(cur.badSep===i?' bad':''); s.textContent='#'; tapeEl.appendChild(s); }
+    });
+  }
+  function drawStations(states){
+    stEl.innerHTML='';
+    STATIONS.forEach(function(s,i){
+      var d=document.createElement('div'); d.className='fstation '+(states[i]||'');
+      var r = states[i]==='pass'?'✓':(states[i]==='fail'?'✗':'');
+      d.innerHTML='<div class="fn">'+s.n+'</div><div class="ft">'+s.t+'</div><div class="fr">'+r+'</div>';
+      stEl.appendChild(d);
+    });
+  }
+  function reset(){
+    timer.forEach(clearTimeout); timer=[];
+    cur=scenario(pick.value); drawTape(); drawStations(['','','','']);
+    vEl.className='forge-verdict'; vEl.innerHTML='Press <b>Run B&#39;s checks</b> to watch B scan x left-to-right.';
+  }
+  function run(){
+    timer.forEach(clearTimeout); timer=[];
+    var states=['','','',''];
+    var stop = cur.fail<0 ? 4 : cur.fail; // last station to evaluate
+    var i=0;
+    function tick(){
+      drawStations(states.map(function(x,k){ return k===i?'scan':states[k]; }));
+      timer.push(setTimeout(function(){
+        if(cur.fail===i){ states[i]='fail'; drawStations(states); finish(); return; }
+        states[i]='pass';
+        if(i<3){ i++; tick(); }
+        else { drawStations(states); finish(); }
+      },520));
+    }
+    tick();
+    function finish(){
+      if(cur.fail<0){
+        vEl.className='forge-verdict ok';
+        vEl.innerHTML='✓ All four checks pass → <b>B accepts x.</b> So L(B<sub>M,w</sub>) ≠ ∅ — a genuine accepting history exists, i.e. <b>M accepts w</b>. (Only the real run ever survives.)';
+      } else {
+        var why=['the # blocks are malformed, so x isn&#39;t even a candidate history',
+                 'the first block isn&#39;t q₀w — the run didn&#39;t start correctly',
+                 'one step breaks M&#39;s transition rule — that config could never legally follow',
+                 'the run ends in q_reject, not q_accept — M did not accept'][cur.fail];
+        vEl.className='forge-verdict no';
+        vEl.innerHTML='✗ <b>'+STATIONS[cur.fail].t+' check fails</b> — '+why+'. <b>B rejects x.</b> B caught the forgery locally, without ever running M.';
+      }
+    }
+  }
+  pick.onchange=reset; runB.onclick=run; resetB.onclick=reset;
+  reset();
+})();
+</script>
+
+<script>
+/* ---- S5 budget race ---- */
+(function(){
+  var gen=document.getElementById('bud-gen'); if(!gen) return;
+  var ver=document.getElementById('bud-ver'),gN=document.getElementById('bud-gen-note'),vN=document.getElementById('bud-ver-note');
+  var t=[];
+  function reset(){ t.forEach(clearTimeout); t=[]; gen.style.width='0'; gen.classList.remove('over'); ver.style.width='0';
+    gN.className='bt-note'; gN.innerHTML='an arbitrary TM can need ever more scratch tape — it overruns the |x| wall';
+    vN.className='bt-note'; vN.innerHTML='every check is local — the head stays inside the |x| cells, never more'; }
+  function play(){ reset();
+    t.push(setTimeout(function(){ ver.style.width='72%'; vN.className='bt-note good'; vN.innerHTML='✓ stays within |x| — B<sub>M,w</sub> is a legal LBA'; },120));
+    t.push(setTimeout(function(){ gen.style.width='130%'; },120));
+    t.push(setTimeout(function(){ gen.classList.add('over'); gN.className='bt-note bad'; gN.innerHTML='✗ overflows the wall — an LBA has no room to simulate M'; },1450)); }
+  document.getElementById('bud-play').onclick=play; document.getElementById('bud-reset').onclick=reset; reset();
+})();
+</script>
+
+<script>
+/* ---- S6 oracle pipeline (machine R) ---- */
+(function(){
+  var stagesEl=document.getElementById('pipe-stages'); if(!stagesEl) return;
+  var dot=document.getElementById('pipe-dot'),vEl=document.getElementById('pipe-verdict');
+  var stages={}; [].forEach.call(stagesEl.children,function(s){ stages[s.getAttribute('data-s')]=s; });
+  var premise=true,t=[];
+  function val(s){ return s.querySelector('.stage-val'); }
+  function reset(){
+    t.forEach(clearTimeout); t=[];
+    dot.classList.remove('run'); dot.style.left='0';
+    [].forEach.call(stagesEl.children,function(s){ s.classList.remove('lit'); });
+    val(stages.oracle).textContent=''; val(stages.oracle).className='stage-val';
+    val(stages.flip).textContent=''; val(stages.out).textContent=''; val(stages.out).className='stage-val';
+    vEl.className='pipe-verdict'; vEl.innerHTML='Toggle the supposition, then send the instance through. R always lands on the correct A<sub>TM</sub> answer.';
+  }
+  function play(){
+    reset();
+    var p=premise;
+    dot.classList.add('run');
+    var pos=['0%','25%','50%','75%','100%'];
+    var order=['in','build','oracle','flip','out'];
+    order.forEach(function(key,k){
+      t.push(setTimeout(function(){
+        dot.style.left=pos[k];
+        stages[key].classList.add('lit');
+        if(key==='oracle'){ var v=val(stages.oracle); v.innerHTML=p?'≠ ∅ → reject':'= ∅ → accept'; v.className='stage-val '+(p?'rej':'acc'); }
+        if(key==='flip'){ val(stages.flip).innerHTML='invert'; }
+        if(key==='out'){ var o=val(stages.out); o.innerHTML=p?'accept':'reject'; o.className='stage-val '+(p?'acc':'rej'); }
+      }, k*420));
+    });
+    t.push(setTimeout(function(){
+      vEl.className='pipe-verdict done';
+      vEl.innerHTML='R said <b>'+(p?'accept':'reject')+'</b> = "M '+(p?'accepts':'does not accept')+' w" ✓ — correct. So R would <b>decide A<sub>TM</sub></b>… but A<sub>TM</sub> is <b>undecidable</b>. ✗ contradiction.';
+    }, order.length*420+200));
+  }
+  var tog=[].slice.call(document.querySelectorAll('#pipe-prem button'));
+  tog.forEach(function(b){ b.onclick=function(){ premise=b.getAttribute('data-p')==='1'; tog.forEach(function(x){x.classList.toggle('active',x===b);}); reset(); }; });
+  document.getElementById('pipe-play').onclick=play; document.getElementById('pipe-reset').onclick=reset;
+  reset();
+})();
+</script>
+
+</body></html>
